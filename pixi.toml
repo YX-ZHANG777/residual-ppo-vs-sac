@@ -1,0 +1,28 @@
+[workspace]
+name = "residual-rl-seminar"
+channels = ["conda-forge"]
+platforms = ["linux-64"]
+
+[dependencies]
+python = "3.12.*"
+
+[pypi-dependencies]
+numpy = "*"
+torch = ">=2.7"              # 2.7+ supports RTX 50-series GPUs; CPU also works
+gymnasium-robotics = "==1.4.2"
+mujoco = ">=3.3,<3.4"        # mujoco 4.x breaks gymnasium-robotics 1.4.2 (Fetch envs crash)
+tensorboard = "*"
+matplotlib = "*"
+
+[activation.env]
+PYTHONPATH = "$PIXI_PROJECT_ROOT/src"
+
+[tasks]
+test-expert = "python scripts/test_expert.py --episodes 100"
+collect-demos = "python scripts/collect_demos.py --episodes 100 --out data/demos_100.npz"
+collect-demos-25 = "python scripts/collect_demos.py --episodes 25 --out data/demos_25.npz"
+train-bc = "python scripts/train_bc.py --demos data/demos_25.npz --out runs/bc/bc_25.pt"
+train-bc-chunk8 = "python scripts/train_bc.py --demos data/demos_25.npz --chunk 8 --out runs/bc/bc_25_chunk8.pt"
+train-ppo = "python scripts/train_residual_ppo.py --bc runs/bc/bc_25.pt"
+train-sac = "python scripts/train_residual_sac.py --bc runs/bc/bc_25.pt --demos data/demos_25.npz"
+plot = "python scripts/plot_results.py"
